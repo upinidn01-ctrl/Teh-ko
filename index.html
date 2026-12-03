@@ -50,15 +50,22 @@ function renderProducts(){
   <div class="info">
    <h3>${p.name}</h3>
    <p>${p.desc}</p>
-   <select id="size-${p.id}">
+   <select id="size-${p.id}" onchange="updateProductPrice('${p.id}',this.value)">
     <option value="Small">Small</option>
     <option value="Regular" selected>Regular</option>
     <option value="Large">Large</option>
    </select>
-   <div class="price">Mulai ${rupiah(p.prices.Small)}</div>
+   <div class="price" id="price-${p.id}">${rupiah(p.prices.Regular)}</div>
   </div>
   <button class="add" data-add="${p.id}">+</button>
  </article>`).join('');
+}
+
+  
+function updateProductPrice(productId,size){
+ const p=menu.find(item=>item.id===productId);
+ if(!p)return;
+ $(`price-${productId}`).textContent=rupiah(p.prices[size]);
 }
 
 function renderCart(){

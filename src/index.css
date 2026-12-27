@@ -426,3 +426,14 @@ button {
     padding: 24px 18px;
   }
 }
+
+.cart-item { align-items: center; }
+.cart-item > span { flex: 1; }
+.qty { display: flex; align-items: center; gap: 10px; }
+.qty button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--green); background: transparent; color: var(--green); }
+.order-form { display: grid; gap: 10px; margin-top: 22px; }
+.order-form input { font: inherit; font-size: 16px; padding: 13px 15px; border: 1px solid #d3c8b1; border-radius: 12px; background: #fffaf0; color: var(--green); }
+.order-button { display: block; text-align: center; padding: 15px; border: 0; border-radius: 50px; background: var(--green); color: var(--cream); font-weight: 800; }
+.order-button:disabled { opacity: .5; }
+.cart-bar { position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 480px; margin: auto; display: flex; justify-content: space-between; padding: 16px 22px; border-radius: 50px; background: var(--orange); color: #fff; font-weight: 700; z-index: 10; }
+.footer { padding-bottom: 110px; }

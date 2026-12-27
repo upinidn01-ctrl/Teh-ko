@@ -1,5 +1,8 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+// ISI nomor WhatsApp toko, format 628xxxxxxxxxx (tanpa + atau spasi)
+const WA_NUMBER = "";
 
 const products = [
   { id: 1, name: "Original Tea", description: "Teh original yang menyegarkan", price: 5000, emoji: "🍃" },
@@ -13,26 +16,52 @@ const formatPrice = (price) =>
 
 export default function App() {
   const [size, setSize] = useState("Regular");
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("tehko-cart"));
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("tehko-cart", JSON.stringify(cart));
+    } catch {}
+  }, [cart]);
 
   const getPrice = (price) =>
     price + (size === "Small" ? -1000 : size === "Large" ? 3000 : 0);
 
   const addToCart = (product) => {
-    setCart((current) => [
-      ...current,
-      {
-        ...product,
-        size,
-        finalPrice: getPrice(product.price)
-      }
-    ]);
+    const key = `${product.id}-${size}`;
+    setCart((current) =>
+      current.some((i) => i.key === key)
+        ? current.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i))
+        : [...current, { key, name: product.name, size, price: getPrice(product.price), qty: 1 }]
+    );
   };
 
-  const total = cart.reduce(
-    (sum, item) => sum + item.finalPrice,
-    0
-  );
+  const changeQty = (key, delta) =>
+    setCart((current) =>
+      current
+        .map((i) => (i.key === key ? { ...i, qty: i.qty + delta } : i))
+        .filter((i) => i.qty > 0)
+    );
+
+  const count = cart.reduce((sum, i) => sum + i.qty, 0);
+  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  const message = [
+    "Halo TEH-KO, saya mau pesan:",
+    ...cart.map((i) => `- ${i.qty}x ${i.name} (${i.size}) Rp${formatPrice(i.price * i.qty)}`),
+    `Total: Rp${formatPrice(total)}`,
+    `Nama: ${name}`,
+    note && `Catatan: ${note}`
+  ].filter(Boolean).join("\n");
 
   return (
     <main className="app">
@@ -120,11 +149,11 @@ export default function App() {
         </div>
       </section>
 
-      <section className="cart-section">
+      <section className="cart-section" id="keranjang">
         <div>
           <span className="eyebrow">YOUR ORDER</span>
           <h2>Keranjang Kamu</h2>
-          <p>{cart.length} produk dipilih</p>
+          <p>{count ? `${count} minuman dipilih` : "Belum ada minuman. Tekan + di menu."}</p>
         </div>
 
         <div className="cart-total">
@@ -133,14 +162,42 @@ export default function App() {
         </div>
 
         <div className="cart-items">
-          {cart.map((item, index) => (
-            <div className="cart-item" key={`${item.id}-${index}`}>
-              <span>{item.name} · {item.size}</span>
-              <strong>Rp{formatPrice(item.finalPrice)}</strong>
+          {cart.map((item) => (
+            <div className="cart-item" key={item.key}>
+              <span>{item.name} ({item.size})</span>
+              <div className="qty">
+                <button onClick={() => changeQty(item.key, -1)} aria-label={`Kurangi ${item.name}`}>−</button>
+                <b>{item.qty}</b>
+                <button onClick={() => changeQty(item.key, 1)} aria-label={`Tambah ${item.name}`}>+</button>
+              </div>
+              <strong>Rp{formatPrice(item.price * item.qty)}</strong>
             </div>
           ))}
         </div>
+
+        {count > 0 && (
+          <div className="order-form">
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama kamu" aria-label="Nama" />
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Catatan (es, gula, alamat)" aria-label="Catatan" />
+            {WA_NUMBER && name.trim() ? (
+              <a className="order-button" href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">
+                Pesan lewat WhatsApp
+              </a>
+            ) : (
+              <button className="order-button" disabled>
+                {WA_NUMBER ? "Isi nama dulu" : "Nomor WhatsApp belum diisi"}
+              </button>
+            )}
+          </div>
+        )}
       </section>
+
+      {count > 0 && (
+        <a className="cart-bar" href="#keranjang">
+          <span>Lihat keranjang ({count})</span>
+          <strong>Rp{formatPrice(total)}</strong>
+        </a>
+      )}
 
       <footer className="footer">
         <a href="#" className="logo">TEH-KO<span>.</span></a>

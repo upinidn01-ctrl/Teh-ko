@@ -110,6 +110,19 @@ function Shop() {
     onChange: (e) => setForm({ ...form, [key]: e.target.value })
   });
 
+  const approve = async () => {
+    setSending(true);
+    setError("");
+    try {
+      const key = { p_code: last.order_code, p_token: last.token };
+      await db("rpc/approve_order", key);
+      setOrder(await db("rpc/get_order", key));
+    } catch (e) {
+      setError(e.message);
+    }
+    setSending(false);
+  };
+
   const checkout = async () => {
     setSending(true);
     setError("");
@@ -273,6 +286,14 @@ function Shop() {
             <span>Total</span>
             <strong>Rp{formatPrice(order.total_amount)}</strong>
           </div>
+          {order.order_status === "awaiting_customer_confirmation" && (
+            <div className="order-form">
+              <button className="order-button" onClick={approve} disabled={sending}>
+                Setuju dengan total ini
+              </button>
+              {error && <p className="form-error" role="alert">{error}</p>}
+            </div>
+          )}
         </section>
       )}
 

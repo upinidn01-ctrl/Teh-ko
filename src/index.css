@@ -439,3 +439,4 @@ button {
 .footer { padding-bottom: 110px; }
 .order-form select { font: inherit; font-size: 16px; padding: 13px 15px; border: 1px solid #d3c8b1; border-radius: 12px; background: #fffaf0; color: var(--green); }
 .form-error { color: #b3261e; }
+.admin-card { display: grid; gap: 6px; padding: 16px; border: 1px solid #d3c8b1; border-radius: 16px; }

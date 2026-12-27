@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import Admin from "./Admin.jsx";
 
 const DB_URL = "https://wrxpqkrzjixaxxtcjvix.supabase.co/rest/v1/";
 const DB_KEY = "sb_publishable_Fbc9sPBM1pfFnWvr-lW9RA_yJEpfA8E";
@@ -44,6 +45,16 @@ const formatPrice = (price) =>
   new Intl.NumberFormat("id-ID").format(price);
 
 export default function App() {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+  return hash === "#admin" ? <Admin /> : <Shop />;
+}
+
+function Shop() {
   const [products, setProducts] = useState(null);
   const [error, setError] = useState("");
   const [size, setSize] = useState("Regular");

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && cp manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png dist/",
     "preview": "vite preview"
   },
   "dependencies": {
